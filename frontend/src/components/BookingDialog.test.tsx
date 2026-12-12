@@ -11,7 +11,7 @@ describe('BookingDialog', () => {
     render(<BookingDialog event={makeEvent({ price: 25 })} onConfirm={vi.fn()} onClose={vi.fn()} />)
 
     expect(screen.getByLabelText('Number of tickets')).toHaveValue('1')
-    expect(total()).toHaveTextContent('$25.00')
+    expect(total()).toHaveTextContent('₹25')
   })
 
   it('updates the total as tickets are added', async () => {
@@ -21,7 +21,7 @@ describe('BookingDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }))
 
     expect(screen.getByLabelText('Number of tickets')).toHaveValue('3')
-    expect(total()).toHaveTextContent('$75.00')
+    expect(total()).toHaveTextContent('₹75')
   })
 
   it('does not go below 1 or above the seats available', async () => {

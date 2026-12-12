@@ -1,8 +1,16 @@
 import { formatPrice, formatEventDate, seatsLabel } from './format'
 
 describe('formatPrice', () => {
-  it('formats amounts as currency with two decimals', () => {
-    expect(formatPrice(49.5)).toBe('$49.50')
+  it('formats whole amounts in rupees without decimals', () => {
+    expect(formatPrice(1499)).toBe('₹1,499')
+  })
+
+  it('uses Indian digit grouping for large amounts', () => {
+    expect(formatPrice(150000)).toBe('₹1,50,000')
+  })
+
+  it('shows paise with two decimals when needed', () => {
+    expect(formatPrice(49.5)).toBe('₹49.50')
   })
 
   it('shows zero as Free', () => {

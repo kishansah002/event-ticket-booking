@@ -9,7 +9,7 @@ describe('EventCard', () => {
 
     expect(screen.getByRole('heading', { name: 'Rock Night' })).toBeInTheDocument()
     expect(screen.getByText('Riverside Arena')).toBeInTheDocument()
-    expect(screen.getByText('$25.00')).toBeInTheDocument()
+    expect(screen.getByText('₹25')).toBeInTheDocument()
     expect(screen.getByText('Only 5 seats left')).toBeInTheDocument()
     expect(screen.getByText('concert')).toBeInTheDocument()
   })
