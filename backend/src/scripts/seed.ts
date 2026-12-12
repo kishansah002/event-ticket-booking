@@ -2,10 +2,12 @@
  * Seeds the database configured in backend/.env:
  *  - creates the users, events and bookings collections with their indexes
  *  - creates (or promotes) the admin account from ADMIN_EMAIL / ADMIN_PASSWORD
- *  - adds a few sample upcoming events if there are none yet
+ *  - adds a few sample upcoming events, with photos, if there are none yet
  *
  * Run with: npm run seed
  */
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { requireEnv } from '../config/env';
@@ -13,22 +15,11 @@ import { BookingModel } from '../models/Booking';
 import { EventModel } from '../models/Event';
 import { EventImageModel } from '../models/EventImage';
 import { UserModel } from '../models/User';
+import { SAMPLE_EVENT_PHOTOS } from './data/sampleEventPhotos';
+import { SAMPLE_EVENTS } from './data/sampleEvents';
+import { attachEventPhotos } from './eventPhotos';
 
-const inDays = (days: number, hour = 19) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  d.setHours(hour, 0, 0, 0);
-  return d;
-};
-
-const sampleEvents = [
-  { code: 'ROCK-NIGHT', name: 'Rock Night Live', venue: 'Riverside Arena', category: 'concert', dateTime: inDays(7), price: 1499, seatsAvailable: 250, description: 'An evening of loud guitars and big choruses.' },
-  { code: 'DEVCONF-27', name: 'DevConf 2027', venue: 'Expo Centre, Hall 2', category: 'conference', dateTime: inDays(21, 9), price: 4999, seatsAvailable: 400, description: 'Two tracks of talks on web, cloud and AI.' },
-  { code: 'CITY-DERBY', name: 'City Derby', venue: 'Northgate Stadium', category: 'sports', dateTime: inDays(12, 16), price: 799, seatsAvailable: 1200, description: 'The local rivalry, back for another season.' },
-  { code: 'HAMLET-RT', name: 'Hamlet', venue: 'Royal Theatre', category: 'theatre', dateTime: inDays(16), price: 999, seatsAvailable: 180, description: 'A modern staging of the classic tragedy.' },
-  { code: 'LAUGH-LATE', name: 'Laugh Late', venue: 'The Basement Club', category: 'comedy', dateTime: inDays(4, 21), price: 499, seatsAvailable: 3, description: 'Stand-up showcase. Almost sold out!' },
-  { code: 'SUMMER-FEST', name: 'Summer Sounds Festival', venue: 'Meadow Park', category: 'festival', dateTime: inDays(45, 12), price: 2999, seatsAvailable: 0, description: 'Three stages, one weekend. Currently sold out.' },
-];
+const PHOTO_DIR = path.resolve(__dirname, '../../seed-images/current-events');
 
 async function seed() {
   await mongoose.connect(requireEnv('MONGODB_URI'));
@@ -51,8 +42,9 @@ async function seed() {
   console.log(`Admin account ready: ${email}`);
 
   if ((await EventModel.countDocuments()) === 0) {
-    await EventModel.insertMany(sampleEvents);
-    console.log(`Inserted ${sampleEvents.length} sample events`);
+    await EventModel.insertMany(SAMPLE_EVENTS);
+    await attachEventPhotos(SAMPLE_EVENT_PHOTOS, (file) => readFile(path.join(PHOTO_DIR, file)));
+    console.log(`Inserted ${SAMPLE_EVENTS.length} sample events with photos`);
   } else {
     console.log('Events already exist; sample events skipped');
   }

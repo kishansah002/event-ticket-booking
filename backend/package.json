@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "seed": "tsx src/scripts/seed.ts",
     "test:watch": "vitest",
-    "seed:past": "tsx src/scripts/seedPastShows.ts"
+    "seed:past": "tsx src/scripts/seedPastShows.ts",
+    "seed:photos": "tsx src/scripts/seedEventPhotos.ts"
   },
   "keywords": [],
   "author": "",
