@@ -14,3 +14,14 @@ describe('GET /api/health', () => {
     expect(res.body.error).toBe('Route not found');
   });
 });
+
+describe('malformed requests', () => {
+  it('returns 400 JSON when the body is not valid JSON', async () => {
+    const res = await request(createApp())
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": ');
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Request body is not valid JSON');
+  });
+});
