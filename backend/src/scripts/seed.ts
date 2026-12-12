@@ -11,6 +11,7 @@ import mongoose from 'mongoose';
 import { requireEnv } from '../config/env';
 import { BookingModel } from '../models/Booking';
 import { EventModel } from '../models/Event';
+import { EventImageModel } from '../models/EventImage';
 import { UserModel } from '../models/User';
 
 const inDays = (days: number, hour = 19) => {
@@ -34,7 +35,7 @@ async function seed() {
   console.log(`Connected to database "${mongoose.connection.name}"`);
 
   // Create every collection and its indexes (unique email, unique event code, ...).
-  for (const model of [UserModel, EventModel, BookingModel]) {
+  for (const model of [UserModel, EventModel, BookingModel, EventImageModel]) {
     await model.createCollection();
     await model.syncIndexes();
     console.log(`Collection ready: ${model.collection.collectionName}`);

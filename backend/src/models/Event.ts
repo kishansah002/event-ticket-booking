@@ -19,6 +19,8 @@ const eventSchema = new Schema(
       validate: { validator: Number.isInteger, message: 'seatsAvailable must be a whole number' },
     },
     description: { type: String, default: '', trim: true },
+    /** When the poster image was last set (null = no image); also busts image caches. */
+    imageUpdatedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
@@ -41,6 +43,8 @@ export interface PublicEvent {
   price: number;
   seatsAvailable: number;
   description: string;
+  /** Relative URL of the poster image, or null when there is none. */
+  imageUrl: string | null;
 }
 
 export function toPublicEvent(event: EventDocument): PublicEvent {
@@ -54,5 +58,6 @@ export function toPublicEvent(event: EventDocument): PublicEvent {
     price: event.price,
     seatsAvailable: event.seatsAvailable,
     description: event.description ?? '',
+    imageUrl: event.imageUpdatedAt ? `/api/events/${event.id}/image?v=${event.imageUpdatedAt.getTime()}` : null,
   };
 }

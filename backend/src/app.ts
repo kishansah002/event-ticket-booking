@@ -3,6 +3,7 @@ import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRouter } from './routes/authRoutes';
 import { bookingRouter } from './routes/bookingRoutes';
+import { eventImageRouter } from './routes/eventImageRoutes';
 import { eventRouter } from './routes/eventRoutes';
 
 /**
@@ -18,6 +19,7 @@ export function createApp() {
     res.json({ status: 'ok' });
   });
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventImageRouter);
   app.use('/api/events', eventRouter);
   app.use('/api/bookings', bookingRouter);
 

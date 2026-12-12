@@ -1,4 +1,5 @@
 import { isValidObjectId } from 'mongoose';
+import { EventImageModel } from '../models/EventImage';
 import { BookingModel } from '../models/Booking';
 import { EventModel, toPublicEvent, type EventDocument, type PublicEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
@@ -51,6 +52,7 @@ export async function deleteEvent(id: string): Promise<void> {
     { event: event._id, status: 'confirmed' },
     { status: 'cancelled', cancelledAt: new Date() },
   );
+  await EventImageModel.deleteOne({ event: event._id });
   await event.deleteOne();
 }
 
