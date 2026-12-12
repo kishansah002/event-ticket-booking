@@ -1,5 +1,6 @@
 /**
  * Seeds the database configured in backend/.env:
+ *  - creates the users, events and bookings collections with their indexes
  *  - creates (or promotes) the admin account from ADMIN_EMAIL / ADMIN_PASSWORD
  *  - adds a few sample upcoming events if there are none yet
  *
@@ -8,6 +9,7 @@
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { requireEnv } from '../config/env';
+import { BookingModel } from '../models/Booking';
 import { EventModel } from '../models/Event';
 import { UserModel } from '../models/User';
 
@@ -29,6 +31,14 @@ const sampleEvents = [
 
 async function seed() {
   await mongoose.connect(requireEnv('MONGODB_URI'));
+  console.log(`Connected to database "${mongoose.connection.name}"`);
+
+  // Create every collection and its indexes (unique email, unique event code, ...).
+  for (const model of [UserModel, EventModel, BookingModel]) {
+    await model.createCollection();
+    await model.syncIndexes();
+    console.log(`Collection ready: ${model.collection.collectionName}`);
+  }
 
   const email = requireEnv('ADMIN_EMAIL').toLowerCase();
   const passwordHash = await bcrypt.hash(requireEnv('ADMIN_PASSWORD'), 10);
