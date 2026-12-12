@@ -36,8 +36,17 @@ describe('bookingAvailability', () => {
   })
 
   it('reports "started" before "sold out" when both are true', () => {
-    const result = bookingAvailability(event({ seatsAvailable: 0, dateTime: '2027-02-01T00:00:00Z' }), now)
+    const result = bookingAvailability(event({ seatsAvailable: 0, dateTime: '2027-03-01T10:00:00Z' }), now)
     expect(result.label).toBe('Event started')
+  })
+
+  it('calls an event "ended" once it started more than 6 hours ago', () => {
+    expect(bookingAvailability(event({ dateTime: '2027-03-01T06:00:00Z' }), now).label).toBe('Event started')
+    expect(bookingAvailability(event({ dateTime: '2027-03-01T05:59:00Z' }), now)).toEqual({ canBook: false, label: 'Event ended' })
+  })
+
+  it('reports a past show as ended even when it has no seats left', () => {
+    expect(bookingAvailability(event({ seatsAvailable: 0, dateTime: '2024-03-16T13:30:00Z' }), now).label).toBe('Event ended')
   })
 })
 

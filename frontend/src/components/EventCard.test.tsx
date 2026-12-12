@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { renderWithRouter as render } from '../test/render'
 import userEvent from '@testing-library/user-event'
 import { EventCard } from './EventCard'
-import { makeEvent, pastDate } from '../test/fixtures'
+import { makeEvent } from '../test/fixtures'
 
 describe('EventCard', () => {
   it('shows the key event details', () => {
@@ -31,8 +31,18 @@ describe('EventCard', () => {
   })
 
   it('disables the button when the event has started', () => {
-    render(<EventCard event={makeEvent({ dateTime: pastDate() })} onBook={vi.fn()} />)
+    const anHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+    render(<EventCard event={makeEvent({ dateTime: anHourAgo })} onBook={vi.fn()} />)
     expect(screen.getByRole('button', { name: 'Event started' })).toBeDisabled()
+  })
+
+  it('shows a past show as ended, with its date instead of price and seats', () => {
+    render(<EventCard event={makeEvent({ dateTime: '2024-03-16T13:30:00Z', price: 0, seatsAvailable: 0 })} onBook={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: 'Event ended' })).toBeDisabled()
+    expect(screen.getByText('Took place 16 Mar 2024')).toBeInTheDocument()
+    expect(screen.queryByText('Free')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sold out')).not.toBeInTheDocument()
   })
 
   it('hides admin actions from normal users', () => {
