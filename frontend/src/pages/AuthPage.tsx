@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { TicketIcon } from '../components/ui/Icons'
+import { Logo } from '../components/layout/Header'
 import { btn, input, label } from '../components/ui/styles'
 import { useAuth } from '../context/AuthContext'
 
@@ -50,25 +50,27 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-12 text-white lg:flex lg:flex-col">
-        <div className="flex items-center gap-2 text-xl font-extrabold">
-          <span className="grid size-9 place-items-center rounded-lg bg-white/20"><TicketIcon /></span>
-          Seatwise
+      <section className="relative hidden overflow-hidden bg-slate-900 p-12 text-white lg:flex lg:flex-col">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(244,63,94,0.45),transparent_50%),radial-gradient(circle_at_85%_15%,rgba(168,85,247,0.35),transparent_45%)]" />
+        <div className="relative"><Logo /></div>
+        <div className="relative mt-10 grid grid-cols-3 gap-3 opacity-90" aria-hidden="true">
+          {['🎸', '🏏', '🎭', '😂', '🎤', '🎪'].map((e, i) => (
+            <div key={e} className={`grid aspect-[2/3] place-items-center rounded-xl bg-white/10 text-4xl ring-1 ring-white/10 ${i % 2 ? 'translate-y-4' : ''}`}>{e}</div>
+          ))}
         </div>
-        <div className="mt-auto max-w-md">
+        <div className="relative mt-auto max-w-md">
           <h1 className="text-4xl font-extrabold leading-tight">Great nights out start with the right seat.</h1>
-          <p className="mt-4 text-lg text-indigo-100">Concerts, conferences, sports and theatre: find what's on and book in a few taps.</p>
+          <p className="mt-4 text-lg text-slate-300">Concerts, conferences, sports and theatre: find what's on and book in a few taps.</p>
         </div>
-        <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-24 right-24 size-64 rounded-full bg-white/10" />
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
+          <div className="mb-8 lg:hidden"><Logo light={false} /></div>
           <h2 className="text-2xl font-extrabold text-slate-900">{isRegister ? 'Create your account' : 'Welcome back'}</h2>
           <p className="mt-1 text-sm text-slate-500">
             {isRegister ? 'Already have an account? ' : 'New here? '}
-            <Link to={isRegister ? '/login' : '/register'} state={location.state} className="font-semibold text-indigo-600 hover:text-indigo-500">
+            <Link to={isRegister ? '/login' : '/register'} state={location.state} className="font-semibold text-rose-500 hover:text-rose-600">
               {isRegister ? 'Log in' : 'Create an account'}
             </Link>
           </p>

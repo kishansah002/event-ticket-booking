@@ -78,6 +78,8 @@ export const api = {
   login: (input: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', input),
   me: () => request<{ user: User }>('GET', '/auth/me'),
 
+  getEvent: (id: string) => request<{ event: EventItem }>('GET', `/events/${id}`).then((r) => r.event),
+
   listEvents: () => request<{ events: EventItem[] }>('GET', '/events').then((r) => r.events),
   searchEvents: (filters: EventFilters) =>
     request<{ events: EventItem[] }>('GET', `/events/search${toQuery(filters)}`).then((r) => r.events),

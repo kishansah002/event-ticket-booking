@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Navbar } from './Navbar'
+import { EventDialogsProvider } from '../context/EventDialogsContext'
+import { Header, Logo } from './layout/Header'
 
 /** Layout for logged-in pages; sends visitors to the login page first. */
 export function ProtectedLayout() {
@@ -12,14 +13,23 @@ export function ProtectedLayout() {
   }
   if (!user) {
     // Remember the page only for visitors sent here to log in, not after a deliberate logout.
-    return <Navigate to="/login" replace state={loggedOut ? undefined : { from: location.pathname }} />
+    return <Navigate to="/login" replace state={loggedOut ? undefined : { from: location.pathname + location.search }} />
   }
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
-        <Outlet />
-      </main>
-    </div>
+    <EventDialogsProvider>
+      <div className="flex min-h-screen flex-col bg-slate-100">
+        <Header />
+        <main className="flex-1">
+          <Outlet />
+        </main>
+        <footer className="mt-16 bg-slate-800 py-8 text-sm text-slate-400">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+            <Logo />
+            <p>Concerts · Conferences · Sports · Theatre · Comedy · Festivals</p>
+            <p>© {new Date().getFullYear()} Seatwise</p>
+          </div>
+        </footer>
+      </div>
+    </EventDialogsProvider>
   )
 }

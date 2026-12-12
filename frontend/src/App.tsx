@@ -3,7 +3,9 @@ import { ProtectedLayout } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import { AuthPage } from './pages/AuthPage'
-import { EventsPage } from './pages/EventsPage'
+import { EventDetailPage } from './pages/EventDetailPage'
+import { ExplorePage } from './pages/ExplorePage'
+import { HomePage } from './pages/HomePage'
 import { MyBookingsPage } from './pages/MyBookingsPage'
 
 export default function App() {
@@ -15,7 +17,9 @@ export default function App() {
             <Route path="/login" element={<AuthPage mode="login" />} />
             <Route path="/register" element={<AuthPage mode="register" />} />
             <Route element={<ProtectedLayout />}>
-              <Route path="/" element={<EventsPage />} />
+              <Route path="/" element={<HomePage />} />
+              <Route path="/explore" element={<ExplorePage />} />
+              <Route path="/events/:id" element={<EventDetailPage />} />
               <Route path="/bookings" element={<MyBookingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -31,7 +31,7 @@ export function MyBookingsPage() {
   const visible = (bookings ?? []).filter((b) => tab === 'all' || b.canCancel)
 
   return (
-    <>
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">My Bookings</h1>
@@ -44,7 +44,7 @@ export function MyBookingsPage() {
               role="tab"
               aria-selected={tab === t}
               onClick={() => setTab(t)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${tab === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${tab === t ? 'bg-white text-rose-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {t === 'active' ? 'Upcoming' : 'All bookings'}
             </button>
@@ -71,28 +71,30 @@ export function MyBookingsPage() {
 
       <ul className="space-y-4">
         {visible.map((b) => (
-          <li key={b.id} className={`flex flex-col gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-200 sm:flex-row sm:items-center ${b.status === 'cancelled' ? 'opacity-70' : ''}`}>
-            <div className={`grid size-14 shrink-0 place-items-center rounded-2xl ${b.status === 'cancelled' ? 'bg-slate-100 text-slate-400' : 'bg-indigo-50 text-indigo-600'}`}>
-              <TicketIcon width={26} height={26} />
+          <li key={b.id} className={`flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 sm:flex-row ${b.status === 'cancelled' ? 'opacity-70' : ''}`}>
+            <div className={`flex items-center gap-4 p-5 sm:w-28 sm:flex-col sm:justify-center sm:gap-1 sm:p-4 ${b.status === 'cancelled' ? 'bg-slate-100 text-slate-500' : 'bg-rose-500 text-white'}`}>
+              <span className="text-xs font-semibold uppercase tracking-wider opacity-80">{new Date(b.event.dateTime).toLocaleDateString('en-IN', { month: 'short' })}</span>
+              <span className="text-3xl font-black leading-none">{new Date(b.event.dateTime).getDate()}</span>
+              <span className="text-xs opacity-80">{new Date(b.event.dateTime).toLocaleDateString('en-IN', { weekday: 'short' })}</span>
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-bold text-slate-900">{b.event.name}</h2>
+                <Link to={`/events/${b.event.id}`} className="font-bold text-slate-900 hover:text-rose-600">{b.event.name}</Link>
                 <StatusBadge booking={b} />
               </div>
               <div className="mt-1 flex flex-col gap-x-4 gap-y-1 text-sm text-slate-500 sm:flex-row sm:flex-wrap">
                 <span className="flex items-center gap-1.5"><ClockIcon width={15} height={15} />{formatEventDate(b.event.dateTime)}</span>
                 <span className="flex items-center gap-1.5"><PinIcon width={15} height={15} />{b.event.venue}</span>
               </div>
-              <p className="mt-1 text-xs text-slate-400">Booked {formatEventDate(b.bookedAt)} · Ref {b.id.slice(-8).toUpperCase()}</p>
+              <p className="mt-2 text-xs text-slate-400">Booking ID <span className="font-mono">{b.id.slice(-8).toUpperCase()}</span> · booked {formatEventDate(b.bookedAt)}</p>
             </div>
-            <div className="flex items-center justify-between gap-6 sm:justify-end">
-              <div className="text-right">
-                <p className="text-sm text-slate-500">{b.tickets} × {formatPrice(b.unitPrice)}</p>
+            <div className="flex items-center justify-between gap-6 border-t-2 border-dashed border-slate-200 p-5 sm:flex-col sm:items-end sm:justify-center sm:border-l-2 sm:border-t-0">
+              <div className="sm:text-right">
+                <p className="flex items-center gap-1 text-sm text-slate-500"><TicketIcon width={15} height={15} /> {b.tickets} × {formatPrice(b.unitPrice)}</p>
                 <p className="text-lg font-extrabold text-slate-900">{formatPrice(b.totalPrice)}</p>
               </div>
               {b.canCancel && (
-                <button type="button" className={btn.secondary} onClick={() => setCancelling(b)} aria-label={`Cancel booking for ${b.event.name}`}>
+                <button type="button" className={`${btn.outline} !py-1.5`} onClick={() => setCancelling(b)} aria-label={`Cancel booking for ${b.event.name}`}>
                   Cancel
                 </button>
               )}
@@ -110,7 +112,7 @@ export function MyBookingsPage() {
           onConfirm={() => cancel(cancelling)}
         />
       )}
-    </>
+    </div>
   )
 }
 
