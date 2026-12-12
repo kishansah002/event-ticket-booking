@@ -42,6 +42,8 @@ export async function removeEventImage(eventId: string): Promise<PublicEvent> {
   const event = await findEventOrThrow(eventId);
   await EventImageModel.deleteOne({ event: event._id });
   event.imageUpdatedAt = null;
+  event.imageCredit = null;
+  event.imageCreditUrl = null;
   await event.save();
   return toPublicEvent(event);
 }

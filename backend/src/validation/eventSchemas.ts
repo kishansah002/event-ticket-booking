@@ -23,6 +23,10 @@ const eventFields = {
     .int('Seats must be a whole number')
     .nonnegative('Seats cannot be negative'),
   description: z.string().trim().max(2000).optional(),
+  /** Who took the poster photo and under what licence (shown under the image). */
+  imageCredit: z.string().trim().max(300).nullable().optional(),
+  /** Link to the photo's source page; only http(s) so it is safe to render as a link. */
+  imageCreditUrl: z.url({ protocol: /^https?$/, error: 'Enter a link starting with http:// or https://' }).max(500).nullable().optional(),
 };
 
 export const createEventSchema = z.object(eventFields);

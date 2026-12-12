@@ -15,7 +15,11 @@ eventRouter.get('/', async (_req, res) => {
   res.json({ events: await eventService.listUpcomingEvents() });
 });
 
-// Must be registered before '/:id' so "search" is not read as an id.
+// These must be registered before '/:id' so "past" and "search" are not read as ids.
+eventRouter.get('/past', async (_req, res) => {
+  res.json({ events: await eventService.listPastEvents() });
+});
+
 eventRouter.get('/search', async (req, res) => {
   const query = searchEventsSchema.parse(req.query);
   res.json({ events: await eventService.searchEvents(query) });

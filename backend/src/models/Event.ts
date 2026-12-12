@@ -21,6 +21,9 @@ const eventSchema = new Schema(
     description: { type: String, default: '', trim: true },
     /** When the poster image was last set (null = no image); also busts image caches. */
     imageUpdatedAt: { type: Date, default: null },
+    /** Photo credit for the poster, e.g. "Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons". */
+    imageCredit: { type: String, default: null, trim: true },
+    imageCreditUrl: { type: String, default: null, trim: true },
   },
   { timestamps: true },
 );
@@ -45,6 +48,8 @@ export interface PublicEvent {
   description: string;
   /** Relative URL of the poster image, or null when there is none. */
   imageUrl: string | null;
+  imageCredit: string | null;
+  imageCreditUrl: string | null;
 }
 
 export function toPublicEvent(event: EventDocument): PublicEvent {
@@ -59,5 +64,7 @@ export function toPublicEvent(event: EventDocument): PublicEvent {
     seatsAvailable: event.seatsAvailable,
     description: event.description ?? '',
     imageUrl: event.imageUpdatedAt ? `/api/events/${event.id}/image?v=${event.imageUpdatedAt.getTime()}` : null,
+    imageCredit: event.imageCredit ?? null,
+    imageCreditUrl: event.imageCreditUrl ?? null,
   };
 }

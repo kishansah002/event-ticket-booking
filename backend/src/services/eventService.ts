@@ -69,6 +69,16 @@ export async function listUpcomingEvents(): Promise<PublicEvent[]> {
   return searchEvents({});
 }
 
+const PAST_EVENTS_LIMIT = 50;
+
+/** Events that have already happened, most recent first (for the "Past shows" archive). */
+export async function listPastEvents(): Promise<PublicEvent[]> {
+  const events = await EventModel.find({ dateTime: { $lt: new Date() } })
+    .sort({ dateTime: -1 })
+    .limit(PAST_EVENTS_LIMIT);
+  return events.map(toPublicEvent);
+}
+
 /**
  * Filters events. Without a `from` date only upcoming events are returned,
  * so the default search matches what the dashboard shows.
