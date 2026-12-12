@@ -85,6 +85,7 @@ export function Header() {
             </Link>
           ))}
           <NavLink to="/explore" className={() => tabClass(location.pathname === '/explore' && !activeCategory)}>All events</NavLink>
+          <NavLink to="/past" className={({ isActive }) => tabClass(isActive)}>Past shows</NavLink>
           <div className="ml-auto flex shrink-0 items-center gap-1 pl-4">
             <NavLink to="/bookings" className={({ isActive }) => tabClass(isActive)}>My Bookings</NavLink>
             {isAdmin && (

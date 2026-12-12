@@ -19,6 +19,10 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
 })
 
 /** e.g. "Wed 10 Mar 2027, 7:30 pm" in the viewer's time zone. */
+/** "16 Mar 2024" */
+export const formatShortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
 export function formatEventDate(iso: string): string {
   return dateTime.format(new Date(iso))
 }

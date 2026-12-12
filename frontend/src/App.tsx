@@ -8,6 +8,7 @@ import { EventDetailPage } from './pages/EventDetailPage'
 import { ExplorePage } from './pages/ExplorePage'
 import { HomePage } from './pages/HomePage'
 import { MyBookingsPage } from './pages/MyBookingsPage'
+import { PastShowsPage } from './pages/PastShowsPage'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
               <Route path="/explore" element={<ExplorePage />} />
               <Route path="/events/:id" element={<EventDetailPage />} />
               <Route path="/checkout/:id" element={<CheckoutPage />} />
+              <Route path="/past" element={<PastShowsPage />} />
               <Route path="/bookings" element={<MyBookingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

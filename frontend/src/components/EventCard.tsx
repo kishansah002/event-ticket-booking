@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { EventItem } from '../api/types'
 import { bookingAvailability } from '../lib/eventRules'
-import { formatPrice, seatsLabel } from '../lib/format'
+import { formatPrice, formatShortDate, seatsLabel } from '../lib/format'
 import { EventPoster } from './EventPoster'
 import { PencilIcon, SeatIcon, TrashIcon } from './ui/Icons'
 import { btn } from './ui/styles'
@@ -24,6 +24,7 @@ interface EventCardProps {
 /** Poster-style card: artwork links to the event page, details and a Book button underneath. */
 export function EventCard({ event, onBook, adminActions, className = '' }: EventCardProps) {
   const availability = bookingAvailability(event)
+  const ended = availability.label === 'Event ended'
   const seatsTone =
     event.seatsAvailable === 0 ? 'text-red-600' : event.seatsAvailable <= 10 ? 'text-amber-600' : 'text-slate-500'
 
@@ -57,10 +58,14 @@ export function EventCard({ event, onBook, adminActions, className = '' }: Event
         </Link>
         <p className="line-clamp-1 text-sm text-slate-500">{event.venue}</p>
         <p className="text-xs capitalize text-slate-400">{event.category}</p>
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-slate-800">{formatPrice(event.price)}</span>
-          <span className={`text-xs font-medium ${seatsTone}`}>{seatsLabel(event.seatsAvailable)}</span>
-        </div>
+        {ended ? (
+          <p className="mt-2 text-sm font-medium text-slate-500">Took place {formatShortDate(event.dateTime)}</p>
+        ) : (
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-slate-800">{formatPrice(event.price)}</span>
+            <span className={`text-xs font-medium ${seatsTone}`}>{seatsLabel(event.seatsAvailable)}</span>
+          </div>
+        )}
         <button type="button" className={`${btn.outline} mt-2 w-full`} disabled={!availability.canBook} onClick={() => onBook(event)}>
           {availability.label}
         </button>

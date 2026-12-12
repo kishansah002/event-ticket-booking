@@ -89,6 +89,7 @@ export const api = {
 
   getEvent: (id: string) => request<{ event: EventItem }>('GET', `/events/${id}`).then((r) => r.event),
 
+  listPastEvents: () => request<{ events: EventItem[] }>('GET', '/events/past').then((r) => r.events),
   listEvents: () => request<{ events: EventItem[] }>('GET', '/events').then((r) => r.events),
   searchEvents: (filters: EventFilters) =>
     request<{ events: EventItem[] }>('GET', `/events/search${toQuery(filters)}`).then((r) => r.events),

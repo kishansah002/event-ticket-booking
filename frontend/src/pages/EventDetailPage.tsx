@@ -8,7 +8,7 @@ import { btn } from '../components/ui/styles'
 import { useEventDialogs } from '../context/EventDialogsContext'
 import { categoryStyles } from '../lib/categoryStyles'
 import { bookingAvailability } from '../lib/eventRules'
-import { formatEventDate, formatPrice, seatsLabel } from '../lib/format'
+import { formatEventDate, formatPrice, formatShortDate, seatsLabel } from '../lib/format'
 
 /** Event page: dark banner with poster and key facts, a big Book button, then details. */
 export function EventDetailPage() {
@@ -40,6 +40,9 @@ export function EventDetailPage() {
 
   const style = categoryStyles[event.category]
   const availability = bookingAvailability(event)
+  const ended = availability.label === 'Event ended'
+  // Past shows list only the date: their recorded start times are approximate.
+  const when = ended ? formatShortDate(event.dateTime) : formatEventDate(event.dateTime)
   const seatsTone = event.seatsAvailable === 0 ? 'text-red-300' : event.seatsAvailable <= 10 ? 'text-amber-300' : 'text-emerald-300'
 
   return (
@@ -52,9 +55,22 @@ export function EventDetailPage() {
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
-          <div className="mx-auto w-48 shrink-0 overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10 sm:mx-0 sm:w-60">
-            <EventPoster event={event} className="aspect-[2/3]" />
-          </div>
+          <figure className="mx-auto w-48 shrink-0 sm:mx-0 sm:w-60">
+            <div className="overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10">
+              <EventPoster event={event} className="aspect-[2/3]" />
+            </div>
+            {event.imageUrl && event.imageCredit && (
+              <figcaption className="mt-2 text-[11px] leading-snug text-white/60">
+                {event.imageCreditUrl ? (
+                  <a href={event.imageCreditUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 hover:text-white">
+                    {event.imageCredit}
+                  </a>
+                ) : (
+                  event.imageCredit
+                )}
+              </figcaption>
+            )}
+          </figure>
           <div className="min-w-0 flex-1 text-white">
             <h1 className="text-3xl font-black leading-tight sm:text-4xl">{event.name}</h1>
             <div className="mt-3 flex flex-wrap gap-2 text-sm">
@@ -62,18 +78,22 @@ export function EventDetailPage() {
               <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-xs leading-5">{event.code}</span>
             </div>
             <ul className="mt-5 space-y-2 text-sm text-white/85 sm:text-base">
-              <li className="flex items-center gap-2"><ClockIcon className="shrink-0 text-white/60" />{formatEventDate(event.dateTime)}</li>
+              <li className="flex items-center gap-2"><ClockIcon className="shrink-0 text-white/60" />{when}</li>
               <li className="flex items-center gap-2"><PinIcon className="shrink-0 text-white/60" />{event.venue}</li>
-              <li className={`flex items-center gap-2 font-medium ${seatsTone}`}><SeatIcon className="shrink-0" />{seatsLabel(event.seatsAvailable)}</li>
+              {!ended && <li className={`flex items-center gap-2 font-medium ${seatsTone}`}><SeatIcon className="shrink-0" />{seatsLabel(event.seatsAvailable)}</li>}
             </ul>
             <div className="mt-6 flex flex-wrap items-center gap-5">
               <button type="button" className={`${btn.primary} !px-10 !py-3 !text-base`} disabled={!availability.canBook} onClick={() => openBook(event)}>
                 {availability.canBook ? 'Book tickets' : availability.label}
               </button>
-              <div>
-                <p className="text-xs text-white/60">Tickets from</p>
-                <p className="text-xl font-bold">{formatPrice(event.price)}</p>
-              </div>
+              {ended ? (
+                <p className="text-sm text-white/70">This event took place on {formatShortDate(event.dateTime)}.</p>
+              ) : (
+                <div>
+                  <p className="text-xs text-white/60">Tickets from</p>
+                  <p className="text-xl font-bold">{formatPrice(event.price)}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -92,11 +112,15 @@ export function EventDetailPage() {
             <h2 className="font-bold text-slate-900">Event details</h2>
             <dl className="mt-3 space-y-2 text-sm">
               {[
-                ['Date & time', formatEventDate(event.dateTime)],
+                [ended ? 'Date' : 'Date & time', when],
                 ['Venue', event.venue],
                 ['Category', style.label],
-                ['Price per seat', formatPrice(event.price)],
-                ['Seats available', String(event.seatsAvailable)],
+                ...(ended
+                  ? []
+                  : [
+                      ['Price per seat', formatPrice(event.price)],
+                      ['Seats available', String(event.seatsAvailable)],
+                    ]),
                 ['Event code', event.code],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b border-slate-100 pb-2 last:border-0">

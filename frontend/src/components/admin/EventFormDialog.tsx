@@ -25,6 +25,8 @@ interface FormValues {
   price: string
   seatsAvailable: string
   description: string
+  imageCredit: string
+  imageCreditUrl: string
 }
 
 /** ISO string → value for <input type="datetime-local"> in the viewer's time zone. */
@@ -44,6 +46,8 @@ function initialValues(event?: EventItem): FormValues {
     price: event ? String(event.price) : '',
     seatsAvailable: event ? String(event.seatsAvailable) : '100',
     description: event?.description ?? '',
+    imageCredit: event?.imageCredit ?? '',
+    imageCreditUrl: event?.imageCreditUrl ?? '',
   }
 }
 
@@ -57,6 +61,9 @@ function toInput(v: FormValues): EventInput {
     price: v.price === '' ? NaN : Number(v.price),
     seatsAvailable: v.seatsAvailable === '' ? NaN : Number(v.seatsAvailable),
     description: v.description.trim(),
+    // Empty credit fields mean "no credit" rather than an empty string.
+    imageCredit: v.imageCredit.trim() || null,
+    imageCreditUrl: v.imageCreditUrl.trim() || null,
   }
 }
 
@@ -195,6 +202,20 @@ export function EventFormDialog({ event, onSubmit, onClose }: EventFormDialogPro
               {image && <p className="mt-1 truncate text-xs text-slate-500">{image.name}</p>}
             </div>
           </div>
+          {previewUrl && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="ev-credit" className="mb-1 block text-xs font-medium text-slate-600">Photo credit <span className="font-normal text-slate-400">(optional)</span></label>
+                <input id="ev-credit" className={input} value={values.imageCredit} onChange={set('imageCredit')} placeholder="Photo: Jane Doe, CC BY-SA 4.0" />
+                {fieldError('imageCredit')}
+              </div>
+              <div>
+                <label htmlFor="ev-credit-url" className="mb-1 block text-xs font-medium text-slate-600">Credit link <span className="font-normal text-slate-400">(optional)</span></label>
+                <input id="ev-credit-url" type="url" className={input} value={values.imageCreditUrl} onChange={set('imageCreditUrl')} placeholder="https://…" />
+                {fieldError('imageCreditUrl')}
+              </div>
+            </div>
+          )}
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="ev-desc" className={label}>Description <span className="font-normal text-slate-400">(optional)</span></label>

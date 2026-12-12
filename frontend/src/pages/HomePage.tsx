@@ -16,10 +16,13 @@ export function HomePage() {
   const { isAdmin } = useAuth()
   const { version, openCreate } = useEventDialogs()
   const [events, setEvents] = useState<EventItem[] | null>(null)
+  const [pastShows, setPastShows] = useState<EventItem[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     api.listEvents().then(setEvents).catch((err: Error) => setError(err.message))
+    // The archive row is a bonus: if it fails, the rest of the page still works.
+    api.listPastEvents().then(setPastShows).catch(() => setPastShows([]))
   }, [version])
 
   if (error) {
@@ -76,6 +79,7 @@ export function HomePage() {
       {categories.map((c) => (
         <EventRow key={c} title={categoryStyles[c].label} events={events.filter((e) => e.category === c)} seeAllTo={`/explore?category=${c}`} />
       ))}
+      <EventRow title="Past shows" events={pastShows} seeAllTo="/past" />
     </div>
   )
 }

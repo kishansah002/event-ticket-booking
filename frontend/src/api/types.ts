@@ -30,6 +30,9 @@ export interface EventItem {
   description: string
   /** Poster image URL (relative to the API), or null for generated artwork. */
   imageUrl?: string | null
+  /** Who took the poster photo and its licence, plus a link to the source. */
+  imageCredit?: string | null
+  imageCreditUrl?: string | null
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled'
