@@ -24,6 +24,8 @@ describe('POST /api/events (admin only)', () => {
       seatsAvailable: 100,
       description: '',
       imageUrl: null,
+      imageCredit: null,
+      imageCreditUrl: null,
     });
   });
 
