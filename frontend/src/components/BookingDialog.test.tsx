@@ -5,40 +5,48 @@ import { ApiError } from '../api/client'
 import { makeEvent } from '../test/fixtures'
 
 const total = () => screen.getByTestId('booking-total')
+const seatButton = (n: number) => screen.getByRole('button', { name: `${n} ${n === 1 ? 'seat' : 'seats'}` })
 
-describe('BookingDialog', () => {
-  it('starts with one ticket and shows the total', () => {
+describe('BookingDialog (seat count picker)', () => {
+  it('asks how many seats, starting with one selected', () => {
     render(<BookingDialog event={makeEvent({ price: 25 })} onConfirm={vi.fn()} onClose={vi.fn()} />)
 
-    expect(screen.getByLabelText('Number of tickets')).toHaveValue('1')
+    expect(screen.getByRole('heading', { name: 'How many seats?' })).toBeInTheDocument()
+    expect(seatButton(1)).toHaveAttribute('aria-pressed', 'true')
     expect(total()).toHaveTextContent('₹25')
   })
 
-  it('updates the total as tickets are added', async () => {
+  it('updates the selection and total when another number is picked', async () => {
     render(<BookingDialog event={makeEvent({ price: 25 })} onConfirm={vi.fn()} onClose={vi.fn()} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }))
+    await userEvent.click(seatButton(3))
 
-    expect(screen.getByLabelText('Number of tickets')).toHaveValue('3')
+    expect(seatButton(3)).toHaveAttribute('aria-pressed', 'true')
+    expect(seatButton(1)).toHaveAttribute('aria-pressed', 'false')
     expect(total()).toHaveTextContent('₹75')
   })
 
-  it('does not go below 1 or above the seats available', async () => {
+  it('offers at most 10 seats per booking', () => {
+    render(<BookingDialog event={makeEvent({ seatsAvailable: 500 })} onConfirm={vi.fn()} onClose={vi.fn()} />)
+
+    expect(seatButton(10)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '11 seats' })).not.toBeInTheDocument()
+  })
+
+  it('never offers more seats than are available', () => {
     render(<BookingDialog event={makeEvent({ seatsAvailable: 2 })} onConfirm={vi.fn()} onClose={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: 'Remove a ticket' })).toBeDisabled()
-    await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }))
-    expect(screen.getByRole('button', { name: 'Add a ticket' })).toBeDisabled()
+    expect(seatButton(2)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '3 seats' })).not.toBeInTheDocument()
     expect(screen.getByText('Only 2 seats left')).toBeInTheDocument()
   })
 
-  it('confirms with the chosen number of tickets', async () => {
+  it('confirms with the chosen number of seats', async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined)
-    render(<BookingDialog event={makeEvent()} onConfirm={onConfirm} onClose={vi.fn()} />)
+    render(<BookingDialog event={makeEvent({ price: 25 })} onConfirm={onConfirm} onClose={vi.fn()} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }))
-    await userEvent.click(screen.getByRole('button', { name: /confirm booking/i }))
+    await userEvent.click(seatButton(2))
+    await userEvent.click(screen.getByRole('button', { name: /book 2 seats/i }))
 
     expect(onConfirm).toHaveBeenCalledWith(2)
   })
@@ -48,11 +56,11 @@ describe('BookingDialog', () => {
     const onClose = vi.fn()
     render(<BookingDialog event={makeEvent()} onConfirm={onConfirm} onClose={onClose} />)
 
-    await userEvent.click(screen.getByRole('button', { name: /confirm booking/i }))
+    await userEvent.click(screen.getByRole('button', { name: /book 1 seat/i }))
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Only 1 seat is available for this event'))
     expect(onClose).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /confirm booking/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /book 1 seat/i })).toBeEnabled()
   })
 
   it('closes on Cancel', async () => {
