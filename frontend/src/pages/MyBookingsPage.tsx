@@ -86,7 +86,7 @@ export function MyBookingsPage() {
                 <span className="flex items-center gap-1.5"><ClockIcon width={15} height={15} />{formatEventDate(b.event.dateTime)}</span>
                 <span className="flex items-center gap-1.5"><PinIcon width={15} height={15} />{b.event.venue}</span>
               </div>
-              <p className="mt-2 text-xs text-slate-400">Booking ID <span className="font-mono">{b.id.slice(-8).toUpperCase()}</span> · booked {formatEventDate(b.bookedAt)}</p>
+              <p className="mt-2 text-xs text-slate-400">Booking ID <span className="font-mono">{b.id.slice(-6).toUpperCase()}</span> · booked {formatEventDate(b.bookedAt)}</p>
             </div>
             <div className="flex items-center justify-between gap-6 border-t-2 border-dashed border-slate-200 p-5 sm:flex-col sm:items-end sm:justify-center sm:border-l-2 sm:border-t-0">
               <div className="sm:text-right">

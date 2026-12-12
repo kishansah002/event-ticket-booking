@@ -22,7 +22,9 @@ export function FilterSidebar({ value, onChange, onClear }: FilterSidebarProps) 
   // Venue is typed freely, so it is debounced before updating the URL.
   const [venue, setVenue] = useState(value.venue ?? '')
   const debouncedVenue = useDebouncedValue(venue)
-  useEffect(() => setVenue(value.venue ?? ''), [value.venue])
+  useEffect(() => {
+    setVenue(value.venue ?? '')
+  }, [value.venue])
   useEffect(() => {
     if (debouncedVenue !== (value.venue ?? '')) onChange({ venue: debouncedVenue })
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -11,7 +11,10 @@ vi.mock('../api/client', async (importOriginal) => {
   return { ...actual, api: { getEvent: vi.fn(), bookTickets: vi.fn() } }
 })
 // The demo payment normally waits a moment to feel real; skip that in tests.
-vi.mock('../lib/payment', () => ({ processDemoPayment: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('../lib/payment', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/payment')>()),
+  processDemoPayment: vi.fn().mockResolvedValue(undefined),
+}))
 
 const getEvent = vi.mocked(api.getEvent)
 const bookTickets = vi.mocked(api.bookTickets)

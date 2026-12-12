@@ -6,3 +6,6 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
 })
+
+// jsdom has no scrolling; pages call scrollTo on navigation and after payment.
+window.scrollTo = (() => {}) as typeof window.scrollTo

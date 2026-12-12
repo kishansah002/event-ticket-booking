@@ -62,10 +62,10 @@ export function EventDialogsProvider({ children }: { children: ReactNode }) {
     [isAdmin, version],
   )
 
+  // Seats are chosen in the dialog; the booking itself is made on the checkout page after payment.
   async function book(event: EventItem, tickets: number) {
-    const booking = await api.bookTickets(event.id, tickets)
-    changed()
-    toast(`Booked ${booking.tickets} ${booking.tickets === 1 ? 'seat' : 'seats'} for ${event.name}`)
+    close()
+    navigate(`/checkout/${event.id}?tickets=${tickets}`)
   }
   async function create(input: EventInput) {
     const created = await api.createEvent(input)

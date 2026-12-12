@@ -7,7 +7,7 @@ import { btn } from './ui/styles'
 
 interface BookingDialogProps {
   event: EventItem
-  /** Performs the booking; reject with an Error to show its message. */
+  /** Moves on to checkout; reject with an Error to show its message. */
   onConfirm: (tickets: number) => Promise<void>
   onClose: () => void
 }
@@ -82,7 +82,7 @@ export function BookingDialog({ event, onConfirm, onClose }: BookingDialogProps)
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
           <button type="button" className={`${btn.secondary} sm:flex-1`} onClick={onClose}>Cancel</button>
           <button type="submit" className={`${btn.primary} sm:flex-[2]`} disabled={submitting}>
-            {submitting ? 'Booking…' : `Book ${tickets} ${seatWord(tickets)} · ${formatPrice(event.price * tickets)}`}
+            {submitting ? 'Please wait…' : `Proceed with ${tickets} ${seatWord(tickets)} · ${formatPrice(event.price * tickets)}`}
           </button>
         </div>
       </form>

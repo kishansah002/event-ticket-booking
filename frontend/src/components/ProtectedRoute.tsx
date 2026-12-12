@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { EventDialogsProvider } from '../context/EventDialogsContext'
@@ -7,6 +8,10 @@ import { Header, Logo } from './layout/Header'
 export function ProtectedLayout() {
   const { user, loading, loggedOut } = useAuth()
   const location = useLocation()
+  // Start each new page at the top (filter changes on the same page keep their place).
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
 
   if (loading) {
     return <div className="grid min-h-screen place-items-center text-slate-500">Loading…</div>
