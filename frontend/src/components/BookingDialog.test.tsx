@@ -41,26 +41,26 @@ describe('BookingDialog (seat count picker)', () => {
     expect(screen.getByText('Only 2 seats left')).toBeInTheDocument()
   })
 
-  it('confirms with the chosen number of seats', async () => {
+  it('proceeds to checkout with the chosen number of seats', async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined)
     render(<BookingDialog event={makeEvent({ price: 25 })} onConfirm={onConfirm} onClose={vi.fn()} />)
 
     await userEvent.click(seatButton(2))
-    await userEvent.click(screen.getByRole('button', { name: /book 2 seats/i }))
+    await userEvent.click(screen.getByRole('button', { name: /proceed with 2 seats/i }))
 
     expect(onConfirm).toHaveBeenCalledWith(2)
   })
 
-  it('shows the server error and stays open if booking fails', async () => {
+  it('shows the server error and stays open if it cannot continue', async () => {
     const onConfirm = vi.fn().mockRejectedValue(new ApiError(400, 'Only 1 seat is available for this event'))
     const onClose = vi.fn()
     render(<BookingDialog event={makeEvent()} onConfirm={onConfirm} onClose={onClose} />)
 
-    await userEvent.click(screen.getByRole('button', { name: /book 1 seat/i }))
+    await userEvent.click(screen.getByRole('button', { name: /proceed with 1 seat/i }))
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Only 1 seat is available for this event'))
     expect(onClose).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /book 1 seat/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /proceed with 1 seat/i })).toBeEnabled()
   })
 
   it('closes on Cancel', async () => {
