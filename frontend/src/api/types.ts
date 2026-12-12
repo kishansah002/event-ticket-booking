@@ -28,6 +28,8 @@ export interface EventItem {
   price: number
   seatsAvailable: number
   description: string
+  /** Poster image URL (relative to the API), or null for generated artwork. */
+  imageUrl?: string | null
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled'

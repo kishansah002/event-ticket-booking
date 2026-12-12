@@ -28,6 +28,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Turns an API-relative path such as an event's imageUrl into a loadable URL. */
+export const apiAssetUrl = (path: string) => `${BASE_URL}${path}`
+
 /** Called when the API says the token is no longer valid, so the app can log out. */
 let onUnauthorized: () => void = () => {}
 export function setUnauthorizedHandler(handler: () => void) {
@@ -38,14 +41,16 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const headers: Record<string, string> = {}
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // Files (e.g. poster images) are sent as raw bytes; everything else as JSON.
+  const isFile = body instanceof Blob
+  if (body !== undefined) headers['Content-Type'] = isFile ? body.type || 'application/octet-stream' : 'application/json'
 
   let res: Response
   try {
     res = await fetch(`${BASE_URL}/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isFile ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Is the backend running?')
@@ -77,6 +82,10 @@ export const api = {
     request<AuthResponse>('POST', '/auth/register', input),
   login: (input: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', input),
   me: () => request<{ user: User }>('GET', '/auth/me'),
+
+  uploadEventImage: (id: string, file: File) =>
+    request<{ event: EventItem }>('PUT', `/events/${id}/image`, file).then((r) => r.event),
+  removeEventImage: (id: string) => request<{ event: EventItem }>('DELETE', `/events/${id}/image`).then((r) => r.event),
 
   getEvent: (id: string) => request<{ event: EventItem }>('GET', `/events/${id}`).then((r) => r.event),
 

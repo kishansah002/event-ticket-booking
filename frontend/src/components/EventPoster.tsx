@@ -1,4 +1,5 @@
 import type { EventItem } from '../api/types'
+import { apiAssetUrl } from '../api/client'
 import { categoryStyles } from '../lib/categoryStyles'
 
 interface EventPosterProps {
@@ -19,6 +20,17 @@ const shortDate = (iso: string) =>
  */
 export function EventPoster({ event, className = '', showDateStrip = true, compact = false }: EventPosterProps) {
   const style = categoryStyles[event.category]
+
+  // An uploaded poster replaces the generated artwork (it already carries its own title).
+  if (event.imageUrl) {
+    return (
+      <div className={`relative isolate overflow-hidden bg-slate-800 ${className}`} aria-hidden="true">
+        <img src={apiAssetUrl(event.imageUrl)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+        {showDateStrip && !compact && <DateStrip event={event} label={style.label} />}
+      </div>
+    )
+  }
+
   return (
     <div className={`relative isolate overflow-hidden bg-gradient-to-br ${style.poster} ${className}`} aria-hidden="true">
       <div className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10" />
@@ -31,12 +43,16 @@ export function EventPoster({ event, className = '', showDateStrip = true, compa
       {!compact && <div className="absolute inset-x-0 bottom-10 px-3 text-center">
         <p className="line-clamp-2 text-lg font-black uppercase leading-tight tracking-tight text-white drop-shadow">{event.name}</p>
       </div>}
-      {showDateStrip && !compact && (
-        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/80 px-3 py-1.5 text-xs font-medium text-white">
-          <span>{shortDate(event.dateTime)}</span>
-          <span className="text-white/70">{style.label}</span>
-        </div>
-      )}
+      {showDateStrip && !compact && <DateStrip event={event} label={style.label} />}
+    </div>
+  )
+}
+
+function DateStrip({ event, label }: { event: EventItem; label: string }) {
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/80 px-3 py-1.5 text-xs font-medium text-white">
+      <span>{shortDate(event.dateTime)}</span>
+      <span className="text-white/70">{label}</span>
     </div>
   )
 }

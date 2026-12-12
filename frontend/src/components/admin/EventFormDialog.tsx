@@ -1,13 +1,18 @@
-import { useState, type FormEvent } from 'react'
-import { ApiError } from '../../api/client'
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
+import { ApiError, apiAssetUrl } from '../../api/client'
 import { EVENT_CATEGORIES, type EventCategory, type EventInput, type EventItem } from '../../api/types'
+import { ACCEPTED_IMAGE_TYPES, validateImageFile } from '../../lib/imageFile'
 import { Modal } from '../ui/Modal'
 import { btn, input, label } from '../ui/styles'
 
 interface EventFormDialogProps {
   /** Present when editing; absent when creating. */
   event?: EventItem
-  onSubmit: (input: EventInput) => Promise<void>
+  /**
+   * Saves the event. `image` is a new poster File, null to remove the current
+   * poster, or undefined to leave it as it is.
+   */
+  onSubmit: (input: EventInput, image: File | null | undefined) => Promise<void>
   onClose: () => void
 }
 
@@ -65,6 +70,24 @@ export function EventFormDialog({ event, onSubmit, onClose }: EventFormDialogPro
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [image, setImage] = useState<File | null | undefined>(undefined)
+  const [imageError, setImageError] = useState<string | null>(null)
+
+  // What the preview shows: the newly chosen file, nothing (removed), or the event's current poster.
+  const fileUrl = useMemo(() => (image ? URL.createObjectURL(image) : null), [image])
+  useEffect(() => () => {
+    if (fileUrl) URL.revokeObjectURL(fileUrl)
+  }, [fileUrl])
+  const previewUrl = image === undefined ? (event?.imageUrl ? apiAssetUrl(event.imageUrl) : null) : fileUrl
+
+  function chooseImage(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // lets the same file be picked again after removing it
+    if (!file) return
+    const problem = validateImageFile(file)
+    setImageError(problem)
+    if (!problem) setImage(file)
+  }
 
   const set = (key: keyof FormValues) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: e.target.value }))
 
@@ -80,12 +103,12 @@ export function EventFormDialog({ event, onSubmit, onClose }: EventFormDialogPro
       payload = Object.fromEntries(
         (Object.keys(full) as (keyof EventInput)[]).filter((k) => full[k] !== original[k]).map((k) => [k, full[k]]),
       )
-      if (Object.keys(payload).length === 0) return onClose()
+      if (Object.keys(payload).length === 0 && image === undefined) return onClose()
     }
 
     setBusy(true)
     try {
-      await onSubmit(payload as EventInput)
+      await onSubmit(payload as EventInput, image)
     } catch (err) {
       if (err instanceof ApiError && err.fieldErrors.length > 0) {
         setErrors(Object.fromEntries(err.fieldErrors.map((f) => [f.field, f.message])))
@@ -140,6 +163,37 @@ export function EventFormDialog({ event, onSubmit, onClose }: EventFormDialogPro
             <label htmlFor="ev-seats" className={label}>Seats</label>
             <input id="ev-seats" type="number" min="0" step="1" className={input} value={values.seatsAvailable} onChange={set('seatsAvailable')} />
             {fieldError('seatsAvailable')}
+          </div>
+        </div>
+        <div className="sm:col-span-2">
+          <span className={label}>Poster image <span className="font-normal text-slate-400">(optional)</span></span>
+          <div className="flex items-center gap-4">
+            <div className="grid aspect-[2/3] w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">
+              {previewUrl ? (
+                <img src={previewUrl} alt="Poster preview" className="size-full object-cover" />
+              ) : (
+                <span className="text-2xl text-slate-300" aria-hidden="true">🖼️</span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap gap-2">
+                <label htmlFor="ev-image" className={`${btn.secondary} cursor-pointer !py-2`}>
+                  {previewUrl ? 'Change image' : 'Upload image'}
+                </label>
+                <input id="ev-image" type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} className="sr-only" onChange={chooseImage} aria-label="Poster image" />
+                {previewUrl && (
+                  <button type="button" className={`${btn.secondary} !py-2 text-rose-600`} onClick={() => { setImage(null); setImageError(null) }}>
+                    Remove image
+                  </button>
+                )}
+              </div>
+              {imageError ? (
+                <p className="mt-1.5 text-sm text-rose-600">{imageError}</p>
+              ) : (
+                <p className="mt-1.5 text-xs text-slate-400">JPEG, PNG or WebP, up to 2 MB. Portrait (2:3) looks best. Without one, artwork is generated.</p>
+              )}
+              {image && <p className="mt-1 truncate text-xs text-slate-500">{image.name}</p>}
+            </div>
           </div>
         </div>
         <div className="sm:col-span-2">

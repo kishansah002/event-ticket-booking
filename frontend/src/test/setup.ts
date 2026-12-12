@@ -9,3 +9,7 @@ afterEach(() => {
 
 // jsdom has no scrolling; pages call scrollTo on navigation and after payment.
 window.scrollTo = (() => {}) as typeof window.scrollTo
+
+// jsdom has no object URLs; the poster preview uses them for chosen files.
+URL.createObjectURL = () => 'blob:preview'
+URL.revokeObjectURL = () => {}

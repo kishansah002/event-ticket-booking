@@ -67,14 +67,26 @@ export function EventDialogsProvider({ children }: { children: ReactNode }) {
     close()
     navigate(`/checkout/${event.id}?tickets=${tickets}`)
   }
-  async function create(input: EventInput) {
+  /** Uploads or removes the poster after the event itself is saved. */
+  async function applyImage(eventId: string, image: File | null | undefined) {
+    if (image) await api.uploadEventImage(eventId, image)
+    else if (image === null) await api.removeEventImage(eventId)
+  }
+  async function create(input: EventInput, image: File | null | undefined) {
     const created = await api.createEvent(input)
+    try {
+      await applyImage(created.id, image)
+      toast(`Created ${created.name}`)
+    } catch (err) {
+      // The event exists either way; say so rather than leaving the form open with a duplicate-code trap.
+      toast(`Created ${created.name}, but the image could not be uploaded: ${(err as Error).message}`, 'error')
+    }
     changed()
-    toast(`Created ${created.name}`)
     navigate(`/events/${created.id}`)
   }
-  async function update(event: EventItem, input: Partial<EventInput>) {
-    await api.updateEvent(event.id, input)
+  async function update(event: EventItem, input: Partial<EventInput>, image: File | null | undefined) {
+    if (Object.keys(input).length > 0) await api.updateEvent(event.id, input)
+    await applyImage(event.id, image)
     changed()
     toast(`Saved changes to ${event.name}`)
   }
@@ -95,7 +107,7 @@ export function EventDialogsProvider({ children }: { children: ReactNode }) {
       {children}
       {dialog.kind === 'book' && <BookingDialog event={dialog.event} onClose={close} onConfirm={(t) => book(dialog.event, t)} />}
       {dialog.kind === 'create' && <EventFormDialog onClose={close} onSubmit={create} />}
-      {dialog.kind === 'edit' && <EventFormDialog event={dialog.event} onClose={close} onSubmit={(input) => update(dialog.event, input)} />}
+      {dialog.kind === 'edit' && <EventFormDialog event={dialog.event} onClose={close} onSubmit={(input, image) => update(dialog.event, input, image)} />}
       {dialog.kind === 'addSeats' && <AddSeatsDialog event={dialog.event} onClose={close} onSubmit={(s) => addSeats(dialog.event, s)} />}
       {dialog.kind === 'delete' && (
         <ConfirmDialog

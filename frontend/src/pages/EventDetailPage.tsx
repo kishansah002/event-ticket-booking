@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, ApiError } from '../api/client'
+import { api, ApiError, apiAssetUrl } from '../api/client'
 import type { EventItem } from '../api/types'
 import { EventPoster } from '../components/EventPoster'
 import { ClockIcon, PencilIcon, PinIcon, SeatIcon, TrashIcon } from '../components/ui/Icons'
@@ -45,7 +45,11 @@ export function EventDetailPage() {
   return (
     <div>
       <section className="relative overflow-hidden bg-slate-900">
-        <div className={`absolute inset-0 bg-gradient-to-r ${style.poster} opacity-40 blur-2xl`} />
+        {event.imageUrl ? (
+          <img src={apiAssetUrl(event.imageUrl)} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" aria-hidden="true" />
+        ) : (
+          <div className={`absolute inset-0 bg-gradient-to-r ${style.poster} opacity-40 blur-2xl`} />
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
           <div className="mx-auto w-48 shrink-0 overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/10 sm:mx-0 sm:w-60">
