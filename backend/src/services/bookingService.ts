@@ -1,7 +1,8 @@
-import mongoose, { isValidObjectId } from 'mongoose';
+import { isValidObjectId } from 'mongoose';
 import { BookingModel, type BookingDocument, type BookingStatus } from '../models/Booking';
 import { EventModel, toPublicEvent, type EventDocument, type PublicEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
+import { inTransaction } from '../utils/transaction';
 import { findEventOrThrow } from './eventService';
 
 /** The JSON shape of a booking returned by the API. */
@@ -71,39 +72,32 @@ function bookingRejection(event: EventDocument | null, tickets: number): AppErro
 export async function bookTickets(userId: string, eventId: string, tickets: number): Promise<PublicBooking> {
   await findEventOrThrow(eventId);
 
-  const session = await mongoose.startSession();
-  try {
-    let result!: PublicBooking;
-    await session.withTransaction(async () => {
-      const event = await EventModel.findOneAndUpdate(
-        { _id: eventId, dateTime: { $gt: new Date() }, seatsAvailable: { $gte: tickets } },
-        { $inc: { seatsAvailable: -tickets } },
-        { new: true, session },
-      );
-      if (!event) {
-        throw bookingRejection(await EventModel.findById(eventId).session(session), tickets);
-      }
+  return inTransaction(async (session) => {
+    const event = await EventModel.findOneAndUpdate(
+      { _id: eventId, dateTime: { $gt: new Date() }, seatsAvailable: { $gte: tickets } },
+      { $inc: { seatsAvailable: -tickets } },
+      { new: true, session },
+    );
+    if (!event) {
+      throw bookingRejection(await EventModel.findById(eventId).session(session), tickets);
+    }
 
-      const [booking] = await BookingModel.create(
-        [
-          {
-            user: userId,
-            event: event._id,
-            eventSnapshot: { code: event.code, name: event.name, venue: event.venue, dateTime: event.dateTime },
-            tickets,
-            unitPrice: event.price,
-            totalPrice: toCents(event.price * tickets),
-            status: 'confirmed',
-          },
-        ],
-        { session },
-      );
-      result = toPublicBooking(booking, event);
-    });
-    return result;
-  } finally {
-    await session.endSession();
-  }
+    const [booking] = await BookingModel.create(
+      [
+        {
+          user: userId,
+          event: event._id,
+          eventSnapshot: { code: event.code, name: event.name, venue: event.venue, dateTime: event.dateTime },
+          tickets,
+          unitPrice: event.price,
+          totalPrice: toCents(event.price * tickets),
+          status: 'confirmed',
+        },
+      ],
+      { session },
+    );
+    return toPublicBooking(booking, event);
+  });
 }
 
 /** Admin: adds seats to an event (e.g. a bigger room became available). */
@@ -139,26 +133,19 @@ export async function cancelBooking(userId: string, bookingId: string): Promise<
     throw AppError.badRequest('Bookings cannot be cancelled after the event has started');
   }
 
-  const session = await mongoose.startSession();
-  try {
-    let result!: PublicBooking;
-    await session.withTransaction(async () => {
-      const cancelled = await BookingModel.findOneAndUpdate(
-        { _id: booking._id, status: 'confirmed' },
-        { status: 'cancelled', cancelledAt: new Date() },
-        { new: true, session },
-      );
-      if (!cancelled) throw AppError.conflict('This booking is already cancelled');
+  return inTransaction(async (session) => {
+    const cancelled = await BookingModel.findOneAndUpdate(
+      { _id: booking._id, status: 'confirmed' },
+      { status: 'cancelled', cancelledAt: new Date() },
+      { new: true, session },
+    );
+    if (!cancelled) throw AppError.conflict('This booking is already cancelled');
 
-      const updatedEvent = await EventModel.findByIdAndUpdate(
-        booking.event,
-        { $inc: { seatsAvailable: booking.tickets } },
-        { new: true, session },
-      );
-      result = toPublicBooking(cancelled, updatedEvent);
-    });
-    return result;
-  } finally {
-    await session.endSession();
-  }
+    const updatedEvent = await EventModel.findByIdAndUpdate(
+      booking.event,
+      { $inc: { seatsAvailable: booking.tickets } },
+      { new: true, session },
+    );
+    return toPublicBooking(cancelled, updatedEvent);
+  });
 }
