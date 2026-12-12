@@ -7,7 +7,7 @@ import { createUser, daysFromNow, insertEvent } from './helpers';
 const app = createApp();
 
 const seatsOf = async (id: string) => (await EventModel.findById(id))!.seatsAvailable;
-const book = (eventId: string, auth: object, body: unknown) =>
+const book = (eventId: string, auth: Record<string, string>, body: unknown) =>
   request(app).post(`/api/events/${eventId}/book`).set(auth).send(body as object);
 
 describe('POST /api/events/:id/book', () => {

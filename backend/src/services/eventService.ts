@@ -1,4 +1,5 @@
 import { isValidObjectId } from 'mongoose';
+import { BookingModel } from '../models/Booking';
 import { EventModel, toPublicEvent, type EventDocument, type PublicEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
 import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from '../validation/eventSchemas';
@@ -40,8 +41,16 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
   }
 }
 
+/**
+ * Deletes an event. Its confirmed bookings are marked cancelled (not deleted)
+ * so users still see them in their booking history.
+ */
 export async function deleteEvent(id: string): Promise<void> {
   const event = await findEventOrThrow(id);
+  await BookingModel.updateMany(
+    { event: event._id, status: 'confirmed' },
+    { status: 'cancelled', cancelledAt: new Date() },
+  );
   await event.deleteOne();
 }
 
