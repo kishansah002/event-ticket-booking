@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
-import { UserModel, toPublicUser, type PublicUser } from '../models/User';
+import { UserModel, toPublicUser, type PublicUser, type UserRole } from '../models/User';
 import { AppError } from '../utils/AppError';
 import { signToken } from '../utils/token';
-import type { RegisterInput } from '../validation/authSchemas';
+import type { LoginInput, RegisterInput } from '../validation/authSchemas';
 
 const BCRYPT_ROUNDS = 10;
 
@@ -22,4 +22,17 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
   const user = await UserModel.create({ name: input.name, email: input.email, passwordHash, role: 'user' });
   return { user: toPublicUser(user), token: signToken({ sub: user.id, role: 'user' }) };
+}
+
+/**
+ * Checks credentials. The same error is used for an unknown email and a wrong
+ * password so the API does not reveal which emails are registered.
+ */
+export async function login(input: LoginInput): Promise<AuthResult> {
+  const user = await UserModel.findOne({ email: input.email });
+  const passwordMatches = user ? await bcrypt.compare(input.password, user.passwordHash) : false;
+  if (!user || !passwordMatches) {
+    throw AppError.unauthorized('Invalid email or password');
+  }
+  return { user: toPublicUser(user), token: signToken({ sub: user.id, role: user.role as UserRole }) };
 }
