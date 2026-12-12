@@ -1,7 +1,11 @@
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+/** Indian rupees with Indian digit grouping, e.g. ₹1,50,000. */
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+const rupeesWithPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 })
 
+/** ₹1,499 for whole amounts, ₹49.50 when there are paise, "Free" for zero. */
 export function formatPrice(amount: number): string {
-  return amount === 0 ? 'Free' : currency.format(amount)
+  if (amount === 0) return 'Free'
+  return Number.isInteger(amount) ? rupees.format(amount) : rupeesWithPaise.format(amount)
 }
 
 const dateTime = new Intl.DateTimeFormat('en-GB', {

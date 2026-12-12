@@ -66,11 +66,11 @@ export function EventFilters({ value, onChange }: EventFiltersProps) {
             <input id="f-to" type="date" className={input} value={value.to ?? ''} min={value.from || undefined} onChange={set('to')} />
           </div>
           <div>
-            <label htmlFor="f-min" className={label}>Min price</label>
+            <label htmlFor="f-min" className={label}>Min price (₹)</label>
             <input id="f-min" type="number" min="0" step="1" className={input} placeholder="0" value={value.minPrice ?? ''} onChange={set('minPrice')} />
           </div>
           <div>
-            <label htmlFor="f-max" className={label}>Max price</label>
+            <label htmlFor="f-max" className={label}>Max price (₹)</label>
             <input id="f-max" type="number" min="0" step="1" className={input} placeholder="Any" value={value.maxPrice ?? ''} onChange={set('maxPrice')} />
           </div>
         </div>

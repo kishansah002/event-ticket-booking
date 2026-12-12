@@ -132,8 +132,8 @@ export function EventFormDialog({ event, onSubmit, onClose }: EventFormDialogPro
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="ev-price" className={label}>Price</label>
-            <input id="ev-price" type="number" min="0" step="0.01" className={input} value={values.price} onChange={set('price')} placeholder="49.99" />
+            <label htmlFor="ev-price" className={label}>Price (₹)</label>
+            <input id="ev-price" type="number" min="0" step="0.01" className={input} value={values.price} onChange={set('price')} placeholder="1499" />
             {fieldError('price')}
           </div>
           <div>
