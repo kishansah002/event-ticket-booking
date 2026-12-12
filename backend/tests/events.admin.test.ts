@@ -23,6 +23,7 @@ describe('POST /api/events (admin only)', () => {
       price: 49.5,
       seatsAvailable: 100,
       description: '',
+      imageUrl: null,
     });
   });
 
