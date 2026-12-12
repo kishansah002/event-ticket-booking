@@ -1,0 +1,35 @@
+import { z } from 'zod';
+import { EVENT_CATEGORIES } from '../models/Event';
+
+const futureDate = z.coerce
+  .date({ error: 'Enter a valid date and time' })
+  .refine((d) => d.getTime() > Date.now(), 'Event date must be in the future');
+
+const eventFields = {
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(1, 'Event code is required')
+    .max(30)
+    .regex(/^[A-Z0-9-]+$/, 'Use only letters, numbers and dashes'),
+  name: z.string().trim().min(1, 'Name is required').max(150),
+  venue: z.string().trim().min(1, 'Venue is required').max(150),
+  category: z.enum(EVENT_CATEGORIES, { error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}` }),
+  dateTime: futureDate,
+  price: z.number({ error: 'Price must be a number' }).nonnegative('Price cannot be negative'),
+  seatsAvailable: z
+    .number({ error: 'Seats must be a number' })
+    .int('Seats must be a whole number')
+    .nonnegative('Seats cannot be negative'),
+  description: z.string().trim().max(2000).optional(),
+};
+
+export const createEventSchema = z.object(eventFields);
+export const updateEventSchema = z
+  .object(eventFields)
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Send at least one field to update');
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;

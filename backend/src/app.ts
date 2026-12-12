@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRouter } from './routes/authRoutes';
+import { eventRouter } from './routes/eventRoutes';
 
 /**
  * Builds the Express application without starting a server or connecting
@@ -16,6 +17,7 @@ export function createApp() {
     res.json({ status: 'ok' });
   });
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

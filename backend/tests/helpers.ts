@@ -1,6 +1,6 @@
 /** Shared test helpers: create users/events directly in the database. */
 import { UserModel, type UserRole } from '../src/models/User';
-import { EventModel } from '../src/models/Event';
+import { EventModel, type EventDocument } from '../src/models/Event';
 import { signToken } from '../src/utils/token';
 
 let counter = 0;
@@ -37,6 +37,7 @@ export function eventInput(overrides: Record<string, unknown> = {}) {
 }
 
 /** Inserts an event directly, bypassing API validation (e.g. for past events). */
-export async function insertEvent(overrides: Record<string, unknown> = {}) {
-  return EventModel.create({ ...eventInput(), ...overrides });
+export async function insertEvent(overrides: Record<string, unknown> = {}): Promise<EventDocument> {
+  const [event] = await EventModel.create([{ ...eventInput(), ...overrides }] as Record<string, unknown>[]);
+  return event;
 }
