@@ -12,7 +12,8 @@
     "build": "tsc -p .",
     "test:coverage": "vitest run --coverage",
     "seed": "tsx src/scripts/seed.ts",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:past": "tsx src/scripts/seedPastShows.ts"
   },
   "keywords": [],
   "author": "",
