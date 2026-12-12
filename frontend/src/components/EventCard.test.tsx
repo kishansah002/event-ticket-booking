@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithRouter as render } from '../test/render'
 import userEvent from '@testing-library/user-event'
 import { EventCard } from './EventCard'
 import { makeEvent, pastDate } from '../test/fixtures'
