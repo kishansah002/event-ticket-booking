@@ -7,6 +7,8 @@ interface AuthState {
   /** True while a stored token is being checked on first load. */
   loading: boolean
   isAdmin: boolean
+  /** True when the user logged out on purpose (vs. never logged in / token expired). */
+  loggedOut: boolean
   login: (email: string, password: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
   logout: () => void
@@ -17,25 +19,34 @@ const AuthContext = createContext<AuthState | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(() => tokenStore.get() !== null)
+  const [loggedOut, setLoggedOut] = useState(false)
 
   const logout = useCallback(() => {
+    tokenStore.clear()
+    setLoggedOut(true)
+    setUser(null)
+  }, [])
+
+  /** Clears the session after the API rejected the token (not a deliberate logout). */
+  const expireSession = useCallback(() => {
     tokenStore.clear()
     setUser(null)
   }, [])
 
   // Restore the session from a stored token; log out if the API rejects it.
   useEffect(() => {
-    setUnauthorizedHandler(logout)
+    setUnauthorizedHandler(expireSession)
     if (!tokenStore.get()) return
     api
       .me()
       .then(({ user }) => setUser(user))
-      .catch(logout)
+      .catch(expireSession)
       .finally(() => setLoading(false))
-  }, [logout])
+  }, [expireSession])
 
   const startSession = useCallback(({ user, token }: AuthResponse) => {
     tokenStore.set(token)
+    setLoggedOut(false)
     setUser(user)
   }, [])
 
@@ -44,11 +55,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isAdmin: user?.role === 'admin',
+      loggedOut,
       login: async (email, password) => startSession(await api.login({ email, password })),
       register: async (name, email, password) => startSession(await api.register({ name, email, password })),
       logout,
     }),
-    [user, loading, logout, startSession],
+    [user, loading, loggedOut, logout, startSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

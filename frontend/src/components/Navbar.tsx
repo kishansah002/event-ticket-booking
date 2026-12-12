@@ -24,7 +24,7 @@ export function Navbar() {
           <span className="hidden text-sm text-slate-600 md:inline">{user?.name}</span>
           <button
             type="button"
-            onClick={() => { logout(); navigate('/login') }}
+            onClick={() => { logout(); navigate('/login', { replace: true }) }}
             className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
             Log out

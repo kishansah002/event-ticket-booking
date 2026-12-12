@@ -7,7 +7,7 @@ async function main() {
   await mongoose.connect(requireEnv('MONGODB_URI'));
   console.log('Connected to MongoDB');
 
-  const port = Number(process.env.PORT ?? 4000);
+  const port = Number(process.env.PORT ?? 5050);
   createApp().listen(port, () => {
     console.log(`API listening on http://localhost:${port}`);
   });

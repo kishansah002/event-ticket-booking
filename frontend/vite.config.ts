@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // Forward API calls to the backend in development, so no CORS setup is needed.
-    proxy: { '/api': 'http://localhost:4000' },
+    proxy: { '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:5050' },
   },
   test: {
     globals: true,

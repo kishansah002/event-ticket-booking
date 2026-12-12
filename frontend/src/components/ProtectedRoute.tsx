@@ -4,14 +4,15 @@ import { Navbar } from './Navbar'
 
 /** Layout for logged-in pages; sends visitors to the login page first. */
 export function ProtectedLayout() {
-  const { user, loading } = useAuth()
+  const { user, loading, loggedOut } = useAuth()
   const location = useLocation()
 
   if (loading) {
     return <div className="grid min-h-screen place-items-center text-slate-500">Loading…</div>
   }
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    // Remember the page only for visitors sent here to log in, not after a deliberate logout.
+    return <Navigate to="/login" replace state={loggedOut ? undefined : { from: location.pathname }} />
   }
   return (
     <div className="min-h-screen bg-slate-50">
