@@ -2,8 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { Logo } from '../components/layout/Header'
+import type { EventCategory } from '../api/types'
+import { categoryStyles } from '../lib/categoryStyles'
 import { btn, input, label } from '../components/ui/styles'
 import { useAuth } from '../context/AuthContext'
+
+const SHOWCASE: EventCategory[] = ['concert', 'sports', 'theatre', 'comedy', 'conference', 'festival']
 
 interface AuthPageProps {
   mode: 'login' | 'register'
@@ -50,15 +54,26 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-slate-900 p-12 text-white lg:flex lg:flex-col">
+      <section className="relative hidden overflow-hidden bg-slate-900 p-12 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(244,63,94,0.45),transparent_50%),radial-gradient(circle_at_85%_15%,rgba(168,85,247,0.35),transparent_45%)]" />
         <div className="relative"><Logo /></div>
-        <div className="relative mt-10 grid grid-cols-3 gap-3 opacity-90" aria-hidden="true">
-          {['🎸', '🏏', '🎭', '😂', '🎤', '🎪'].map((e, i) => (
-            <div key={e} className={`grid aspect-[2/3] place-items-center rounded-xl bg-white/10 text-4xl ring-1 ring-white/10 ${i % 2 ? 'translate-y-4' : ''}`}>{e}</div>
-          ))}
+        {/* Poster tiles: capped in size so the headline below always fits; hidden on short screens. */}
+        <div className="relative flex min-h-0 flex-1 items-center py-8 [@media(max-height:640px)]:hidden" aria-hidden="true">
+          <div className="grid w-full max-w-md grid-cols-3 gap-4">
+            {SHOWCASE.map((c, i) => (
+              <div
+                key={c}
+                className={`relative flex aspect-[3/4] flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-br ${categoryStyles[c].poster} shadow-lg ring-1 ring-white/15 ${i % 3 === 1 ? 'translate-y-5' : ''}`}
+              >
+                <div className="absolute -right-6 -top-6 size-16 rounded-full bg-white/10" />
+                <span className="text-4xl drop-shadow">{categoryStyles[c].emoji}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-white/90">{categoryStyles[c].label}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="relative mt-auto max-w-md">
+
+        <div className="relative mt-auto max-w-md shrink-0">
           <h1 className="text-4xl font-extrabold leading-tight">Great nights out start with the right seat.</h1>
           <p className="mt-4 text-lg text-slate-300">Concerts, conferences, sports and theatre: find what's on and book in a few taps.</p>
         </div>
