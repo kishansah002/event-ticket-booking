@@ -1,7 +1,7 @@
 import { isValidObjectId } from 'mongoose';
 import { EventModel, toPublicEvent, type EventDocument, type PublicEvent } from '../models/Event';
 import { AppError } from '../utils/AppError';
-import type { CreateEventInput, UpdateEventInput } from '../validation/eventSchemas';
+import type { CreateEventInput, SearchEventsInput, UpdateEventInput } from '../validation/eventSchemas';
 
 const duplicateCode = (code: string) => AppError.conflict(`An event with code ${code} already exists`);
 
@@ -43,4 +43,40 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
 export async function deleteEvent(id: string): Promise<void> {
   const event = await findEventOrThrow(id);
   await event.deleteOne();
+}
+
+/** Escapes user text so it is matched literally inside a regular expression. */
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const containsIgnoreCase = (text: string) => ({ $regex: escapeRegex(text), $options: 'i' });
+
+export async function getEvent(id: string): Promise<PublicEvent> {
+  return toPublicEvent(await findEventOrThrow(id));
+}
+
+/** Events that have not started yet, soonest first. */
+export async function listUpcomingEvents(): Promise<PublicEvent[]> {
+  return searchEvents({});
+}
+
+/**
+ * Filters events. Without a `from` date only upcoming events are returned,
+ * so the default search matches what the dashboard shows.
+ */
+export async function searchEvents(query: SearchEventsInput): Promise<PublicEvent[]> {
+  const filter: Record<string, unknown> = {};
+  if (query.name) filter.name = containsIgnoreCase(query.name);
+  if (query.venue) filter.venue = containsIgnoreCase(query.venue);
+  if (query.category) filter.category = query.category;
+
+  filter.dateTime = { $gte: query.from ?? new Date(), ...(query.to && { $lte: query.to }) };
+
+  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+    filter.price = {
+      ...(query.minPrice !== undefined && { $gte: query.minPrice }),
+      ...(query.maxPrice !== undefined && { $lte: query.maxPrice }),
+    };
+  }
+
+  const events = await EventModel.find(filter).sort({ dateTime: 1 });
+  return events.map(toPublicEvent);
 }

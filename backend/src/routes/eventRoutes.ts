@@ -1,13 +1,27 @@
 import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth';
 import * as eventService from '../services/eventService';
-import { createEventSchema, updateEventSchema } from '../validation/eventSchemas';
+import { createEventSchema, searchEventsSchema, updateEventSchema } from '../validation/eventSchemas';
 
 /** All event routes require a logged-in user; changes require an admin. */
 export const eventRouter = Router();
 eventRouter.use(authenticate);
 
 const adminOnly = requireRole('admin');
+
+eventRouter.get('/', async (_req, res) => {
+  res.json({ events: await eventService.listUpcomingEvents() });
+});
+
+// Must be registered before '/:id' so "search" is not read as an id.
+eventRouter.get('/search', async (req, res) => {
+  const query = searchEventsSchema.parse(req.query);
+  res.json({ events: await eventService.searchEvents(query) });
+});
+
+eventRouter.get('/:id', async (req, res) => {
+  res.json({ event: await eventService.getEvent(req.params.id as string) });
+});
 
 eventRouter.post('/', adminOnly, async (req, res) => {
   const input = createEventSchema.parse(req.body);

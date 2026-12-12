@@ -33,3 +33,29 @@ export const updateEventSchema = z
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+const optionalText = z.string().trim().max(150).optional();
+const optionalDate = z.coerce.date({ error: 'Enter a valid date' }).optional();
+const optionalPrice = z.coerce.number({ error: 'Price must be a number' }).nonnegative().optional();
+
+/** Query-string filters for GET /api/events/search. All are optional. */
+export const searchEventsSchema = z
+  .object({
+    name: optionalText,
+    venue: optionalText,
+    category: z.enum(EVENT_CATEGORIES).optional(),
+    from: optionalDate,
+    to: optionalDate,
+    minPrice: optionalPrice,
+    maxPrice: optionalPrice,
+  })
+  .refine((q) => !(q.minPrice !== undefined && q.maxPrice !== undefined && q.minPrice > q.maxPrice), {
+    message: 'minPrice cannot be greater than maxPrice',
+    path: ['minPrice'],
+  })
+  .refine((q) => !(q.from && q.to && q.from > q.to), {
+    message: 'from cannot be after to',
+    path: ['from'],
+  });
+
+export type SearchEventsInput = z.infer<typeof searchEventsSchema>;
