@@ -7,7 +7,7 @@ Users register, browse and search upcoming events, pick how many seats they want
 through a (demo) checkout and manage their bookings. Admins create, edit and delete
 events, upload poster images and add seats. All prices are in Indian rupees (₹).
 
-**Live demo: https://event-ticket-booking-lemon.vercel.app**
+**Live demo: https://seatwise-booking.vercel.app**
 (API: https://event-ticket-booking-api-a3nb.onrender.com/api/health). The API runs on
 Render's free plan, which sleeps when idle, so the first request can take up to a
 minute; after that it is fast. Register an account to try it.
@@ -99,7 +99,7 @@ Edit `backend/.env`:
 | `MONGODB_URI` | Your MongoDB connection string, e.g. `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/ticketing` |
 | `JWT_SECRET` | Any long random string |
 | `JWT_EXPIRES_IN` | Token lifetime, e.g. `1d` |
-| `CLIENT_ORIGIN` | Frontend URL allowed by CORS (default `http://localhost:5173`) |
+| `CLIENT_ORIGIN` | Frontend URL(s) allowed by CORS, comma-separated (default `http://localhost:5173`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin account the seed script creates |
 
 Seed the database, then start the API:
@@ -197,8 +197,10 @@ run `npm run seed` (and optionally `npm run seed:past`) locally once.
 
 ### 4. Connect the two
 
-On Render, set `CLIENT_ORIGIN` to your Vercel address (exactly, with `https://` and no
-trailing slash) and save; Render redeploys the API. Without this the browser blocks
+On Render, set `CLIENT_ORIGIN` to your Vercel address (with `https://`) and save;
+Render redeploys the API. To allow more than one address, for example a custom
+`*.vercel.app` name you added under **Settings → Domains** and the original one,
+separate them with commas. Without this the browser blocks
 the frontend's requests (a CORS error in the console).
 
 ### 5. Check it
@@ -212,8 +214,8 @@ the admin to try the admin screens. Then add the live link at the top of this RE
   first request after that takes up to a minute while it wakes up; later requests are
   fast.
 - `VITE_API_URL` is built into the frontend, so after changing it, redeploy on Vercel.
-- Only the main Vercel address is allowed by `CLIENT_ORIGIN`; preview deployments on
-  other addresses can't call the API.
+- Only the addresses listed in `CLIENT_ORIGIN` can call the API; preview deployments
+  on other addresses can't.
 - Pushing to `main` redeploys both services automatically.
 
 ## API
