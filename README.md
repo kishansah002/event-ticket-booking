@@ -7,6 +7,11 @@ Users register, browse and search upcoming events, pick how many seats they want
 through a (demo) checkout and manage their bookings. Admins create, edit and delete
 events, upload poster images and add seats. All prices are in Indian rupees (₹).
 
+**Live demo: https://event-ticket-booking-lemon.vercel.app**
+(API: https://event-ticket-booking-api-a3nb.onrender.com/api/health). The API runs on
+Render's free plan, which sleeps when idle, so the first request can take up to a
+minute; after that it is fast. Register an account to try it.
+
 ![Home page](docs/screenshots/01-home.png)
 
 ## Contents
@@ -179,7 +184,10 @@ run `npm run seed` (and optionally `npm run seed:past`) locally once.
 ### 3. Vercel: the frontend
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose
-   **Add New → Project**, then import this repository.
+   **Add New → Project**, then import this repository. Vercel can only import it once
+   your Vercel account is linked to GitHub (Account Settings → Authentication) and the
+   Vercel GitHub app is installed on the repository; it asks for both if they are
+   missing.
 2. Leave **Root Directory** as `./`. The `vercel.json` at the repository root tells
    Vercel to install and build the `frontend` folder and serve `frontend/dist`. (If
    you set Root Directory to `frontend` instead, `frontend/vercel.json` is used.)
@@ -386,6 +394,9 @@ is in the [`prompts/`](prompts/) folder.
   (booking, checkout, cancelling, admin dialogs) to confirm changes worked beyond the
   tests, and took the screenshots in this README.
 - **Documentation.** Claude drafted this README and the test report.
+- **Deployment.** Claude prepared the production build and set up the Render and
+  Vercel projects in the browser. I signed in, approved the GitHub access and pasted
+  the database connection string myself.
 
 ### Reflection
 
