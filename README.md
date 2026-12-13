@@ -180,8 +180,9 @@ run `npm run seed` (and optionally `npm run seed:past`) locally once.
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose
    **Add New → Project**, then import this repository.
-2. Set **Root Directory** to `frontend`. Vercel detects Vite, so the build command
-   (`npm run build`) and output folder (`dist`) are filled in for you.
+2. Leave **Root Directory** as `./`. The `vercel.json` at the repository root tells
+   Vercel to install and build the `frontend` folder and serve `frontend/dist`. (If
+   you set Root Directory to `frontend` instead, `frontend/vercel.json` is used.)
 3. Under **Environment Variables**, add `VITE_API_URL` =
    `https://<your-service>.onrender.com` (no trailing slash, no `/api`).
 4. Click **Deploy** and note the site address, e.g. `https://<your-project>.vercel.app`.
