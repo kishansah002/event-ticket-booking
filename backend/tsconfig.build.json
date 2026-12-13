@@ -1,0 +1,10 @@
+{
+  // Production build: compiles only the app (src/) to dist/, without tests.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

@@ -8,13 +8,14 @@
   "scripts": {
     "test": "vitest run",
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
-    "build": "tsc -p .",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
     "test:coverage": "vitest run --coverage",
     "seed": "tsx src/scripts/seed.ts",
     "test:watch": "vitest",
     "seed:past": "tsx src/scripts/seedPastShows.ts",
-    "seed:photos": "tsx src/scripts/seedEventPhotos.ts"
+    "seed:photos": "tsx src/scripts/seedEventPhotos.ts",
+    "typecheck": "tsc -p . --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -42,5 +43,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.19"
   }
 }

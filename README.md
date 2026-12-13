@@ -14,6 +14,7 @@ events, upload poster images and add seats. All prices are in Indian rupees (₹
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
+- [Deployment](#deployment)
 - [API](#api)
 - [Business rules](#business-rules)
 - [Testing and TDD](#testing-and-tdd)
@@ -128,10 +129,83 @@ extra configuration is needed. To point it at another API, set `API_PROXY_TARGET
 |---|---|---|
 | backend | `npm run dev` | Start the API with reload on change |
 | backend | `npm test` / `npm run test:coverage` | Run the tests / with coverage |
-| backend | `npm run build` | Type-check and compile |
+| backend | `npm run build` / `npm start` | Compile `src/` to `dist/` / run the compiled API (production) |
+| backend | `npm run typecheck` | Type-check the app and the tests |
 | frontend | `npm run dev` | Start the app |
 | frontend | `npm test` / `npm run test:coverage` | Run the tests / with coverage |
 | frontend | `npm run build` | Type-check and build for production |
+
+## Deployment
+
+The app deploys as three free pieces: the database stays on **MongoDB Atlas**, the API
+runs on **Render** and the frontend on **Vercel**. It takes about 30–45 minutes the
+first time. In production the API runs compiled JavaScript (`npm run build`, then
+`npm start`), and `frontend/vercel.json` sends every page URL to the React app, so
+links such as `/events/<id>` work after a refresh.
+
+### 1. Atlas: allow connections from the host
+
+Free hosts don't have fixed IP addresses. In Atlas, open **Network Access → Add IP
+Address → Allow access from anywhere** (`0.0.0.0/0`). The database is still protected
+by its user name and password.
+
+The live site can use the same database you seeded locally, so there is nothing to
+seed. To start clean instead, create a new database, point `MONGODB_URI` at it and
+run `npm run seed` (and optionally `npm run seed:past`) locally once.
+
+### 2. Render: the API
+
+1. Sign in at [render.com](https://render.com) with GitHub and choose
+   **New → Web Service**, then pick this repository.
+2. Settings:
+
+   | Setting | Value |
+   |---|---|
+   | Root Directory | `backend` |
+   | Runtime | Node |
+   | Build Command | `npm ci --include=dev && npm run build` |
+   | Start Command | `npm start` |
+   | Instance Type | Free |
+   | Health Check Path (Advanced) | `/api/health` |
+
+3. Under **Environment**, add the same values as your local `backend/.env`:
+   `MONGODB_URI`, `JWT_SECRET` (use a new long random string), `JWT_EXPIRES_IN`
+   (e.g. `1d`) and `CLIENT_ORIGIN` (put `http://localhost:5173` for now; it is fixed
+   in step 4). Don't set `PORT`; Render provides it.
+4. Click **Create Web Service** and wait for the log to show `Connected to MongoDB`.
+   Open `https://<your-service>.onrender.com/api/health`; it should return
+   `{"status":"ok"}`.
+
+### 3. Vercel: the frontend
+
+1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose
+   **Add New → Project**, then import this repository.
+2. Set **Root Directory** to `frontend`. Vercel detects Vite, so the build command
+   (`npm run build`) and output folder (`dist`) are filled in for you.
+3. Under **Environment Variables**, add `VITE_API_URL` =
+   `https://<your-service>.onrender.com` (no trailing slash, no `/api`).
+4. Click **Deploy** and note the site address, e.g. `https://<your-project>.vercel.app`.
+
+### 4. Connect the two
+
+On Render, set `CLIENT_ORIGIN` to your Vercel address (exactly, with `https://` and no
+trailing slash) and save; Render redeploys the API. Without this the browser blocks
+the frontend's requests (a CORS error in the console).
+
+### 5. Check it
+
+Open the Vercel address, register an account, book a seat, cancel it, and log in as
+the admin to try the admin screens. Then add the live link at the top of this README.
+
+**Notes**
+
+- On Render's free plan the API sleeps after about 15 minutes without traffic. The
+  first request after that takes up to a minute while it wakes up; later requests are
+  fast.
+- `VITE_API_URL` is built into the frontend, so after changing it, redeploy on Vercel.
+- Only the main Vercel address is allowed by `CLIENT_ORIGIN`; preview deployments on
+  other addresses can't call the API.
+- Pushing to `main` redeploys both services automatically.
 
 ## API
 
